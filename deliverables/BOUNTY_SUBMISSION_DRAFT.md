@@ -4,8 +4,7 @@
 
 大家好，这里提交一份针对山猫 S10 低速运动指令响应优化的开源方案。整个方案**完全不改动 `sdk_deploy`**，保持原生 `[1, 57] → [1, 16]` 的 ONNX 推理接口，训练出来的 `policy.onnx` 可以直接覆盖原版权重上机测试。
 
-- **开源代码分支（纯净 6 文件改动）**：https://github.com/ZzxArthur/rl_training/tree/feat/s10-low-speed-response
-- **官方仓库 PR 链接**：https://github.com/DeepRoboticsLab/rl_training/pull/50
+- **官方仓库 PR（纯净 6 文件改动）**：https://github.com/DeepRoboticsLab/rl_training/pull/50
 - **策略权重、测试脚本与 7 组并排动图/图表预览**：https://github.com/ZzxArthur/rl_training/tree/deliverables/s10-low-speed/deliverables
 - **导出权重直链（`policy.onnx`）**：https://github.com/ZzxArthur/rl_training/blob/deliverables/s10-low-speed/deliverables/policy.onnx
 
@@ -44,7 +43,7 @@
 
 ## 三、仿真对比效果（IsaacLab + MuJoCo）
 
-下面所有结果均在同初态、同种子、同 PD 参数（与 `s10_policy_runner.hpp` 对齐）下对比官方原版与本方案。仓库里的 [预览主页](https://github.com/ZzxArthur/rl_training/tree/deliverables/s10-low-speed/deliverables) 直接放了 **4 张汇总图** 和 **7 组原版 vs 新版的并排对比动图**，欢迎直接点开看直观效果。
+下面所有结果均在同初态、同种子、同 PD 参数（与 `s10_policy_runner.hpp` 对齐）下对比官方原版与本方案。上方仓库预览主页直接放了 **4 张汇总图** 和 **7 组原版 vs 新版的并排对比动图**，欢迎直接点开看直观效果。
 
 | 验收维度 | 官方原版 `policy.onnx` | 本方案 `policy.onnx` | 说明 |
 | --- | --- | --- | --- |
@@ -53,7 +52,7 @@
 | **3. 行走步态** | 常速前进、负向旋转平稳；低速横移/旋转卡滞 | 常速 `x=0.50`、`yaw=-0.50` 与原版步态基本逐帧一致；低速迈步自然笔直 | 7 组并排动图涵盖低速三轴、常速前进/横移/旋转及障碍赛道，无高频抖动或跛行 |
 | **4. 关节发热** | 常速 `x=0.50` 16 关节平均力矩 `2.81 Nm`；高难越障均方力矩 `595.3` | 常速 `x=0.50` 平均力矩降至 **`2.73 Nm`**，高难越障降至 **`591.2`**，均低于原版 | 低速 `yaw=0.05` 旋转时平均力矩 `2.82 Nm`（甚至低于原版静止的 `2.91 Nm`）；全部 16 关节无单关节过热热点 |
 
-> 补充说明：`y = +0.30 m/s` 时原版只走到 `0.15 m/s`，本方案精准跟踪到了 `0.30 m/s`（实际速度快了一倍），因此同指令 `y=0.30` 下力矩会比原版高一些；按同等实际横移速度对比，发热与步态平顺度与原版相当。完整 16 关节逐关节报表可查看仓库中的 [`final_evaluation_report.md`](https://github.com/ZzxArthur/rl_training/blob/deliverables/s10-low-speed/deliverables/final_evaluation_report.md)。
+> 补充说明：`y = +0.30 m/s` 时原版只走到 `0.15 m/s`，本方案精准跟踪到了 `0.30 m/s`（实际速度快了一倍），因此同指令 `y=0.30` 下力矩会比原版高一些；按同等实际横移速度对比，发热与步态平顺度与原版相当。完整 16 关节逐关节报表可查看上方仓库中的 `final_evaluation_report.md`。
 
 ---
 
@@ -64,6 +63,7 @@
 - 软件：Python 3.11、PyTorch 2.7.0+cu126、IsaacSim 5.1.0、IsaacLab 2.3.2、`rsl-rl-lib==5.0.1`、MuJoCo 3.x、ONNXRuntime
 
 ### 2. 拉取代码并安装
+
 ```bash
 git clone -b feat/s10-low-speed-response https://github.com/ZzxArthur/rl_training.git
 cd rl_training
@@ -71,6 +71,7 @@ pip install -e source/rl_training
 ```
 
 ### 3. 启动训练（单命令约 11 分钟）
+
 ```bash
 python scripts/reinforcement_learning/rsl_rl/train.py \
   --task=Rough-Deeprobotics-S10-v0 \
@@ -93,6 +94,7 @@ python scripts/reinforcement_learning/rsl_rl/train.py \
 ```
 
 ### 4. 导出 ONNX 权重（可直接覆盖 `sdk_deploy`）
+
 ```bash
 python scripts/tools/export_onnx_fast.py \
   --checkpoint_path logs/rsl_rl/deeprobotics_s10_rough/<run_dir>/model_316.pt \
@@ -102,6 +104,7 @@ python scripts/tools/export_onnx_fast.py \
 ```
 
 ### 5. 运行自动化评测脚本（脚本位于 `deliverables/scripts/`）
+
 ```bash
 # MuJoCo 全量测试（三轴 0.05、30 项扰动、13 点扫速、16 关节发热）
 python deliverables/scripts/eval_s10_mujoco.py \
@@ -125,7 +128,7 @@ python deliverables/scripts/eval_s10_phase3_extras.py \
 
 ## 五、待协助完成的实机验证项目
 
-因为手头没有山猫 S10 实体机，以上结果全部来自 IsaacLab 和 MuJoCo 仿真，暂不包含真机数据。如果仿真表现达到上机门槛，麻烦云深处团队直接用我们导出的 [`policy.onnx`](https://github.com/ZzxArthur/rl_training/blob/deliverables/s10-low-speed/deliverables/policy.onnx) 替换原版策略，协助验证以下几项实机指标：
+因为手头没有山猫 S10 实体机，以上结果全部来自 IsaacLab 和 MuJoCo 仿真，暂不包含真机数据。如果仿真表现达到上机门槛，麻烦云深处团队直接用我们上方提供的 `policy.onnx` 替换原版策略，协助验证以下几项实机指标：
 
 1. **低速三轴单发响应**：分别单独下发 `linear_x=0.05 m/s`、`linear_y=0.05 m/s`、`angular_yaw=0.05 rad/s`（另外两轴置零），确认实际运动方向一致且无明显跑偏；
 2. **零指令静站与摇杆平滑调速**：遥控器回中时静止无明显爬行抖动，低速到常速过渡自然；
