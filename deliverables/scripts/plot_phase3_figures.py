@@ -19,7 +19,7 @@ SHORT_NAMES = [n.replace("_joint", "") for n in ROBOT_ORDER]
 
 
 def plot_speed_sweep(fac: dict, fin: dict, out_path: str):
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.1), dpi=160)
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.4), dpi=160)
     specs = [
         ("x", "Linear X Sweep (m/s)", "Commanded vx (m/s)", "Actual Mean vx (m/s)"),
         ("y", "Linear Y Sweep (m/s)", "Commanded vy (m/s)", "Actual Mean vy (m/s)"),
@@ -44,19 +44,20 @@ def plot_speed_sweep(fac: dict, fin: dict, out_path: str):
     handles, labels = axes[0].get_legend_handles_labels()
     fig.suptitle(
         "Lynx S10 MuJoCo Sim2Sim Full-Range Speed Sweep (0.02 - 0.80)",
-        fontsize=13, fontweight="bold", x=0.02, y=0.96, ha="left",
+        fontsize=13.5, fontweight="bold", x=0.02, y=0.955, ha="left",
     )
     fig.legend(
-        handles, labels, loc="upper right", bbox_to_anchor=(0.99, 0.99),
-        ncol=2, fontsize=8.8, framealpha=0.95, edgecolor="#cccccc",
+        handles, labels, loc="upper right", bbox_to_anchor=(0.99, 0.995),
+        ncol=2, fontsize=11.5, markerscale=1.25, handlelength=2.4,
+        framealpha=0.96, edgecolor="#bbbbbb", borderpad=0.5,
     )
-    plt.tight_layout(rect=[0, 0, 1, 0.84])
+    plt.tight_layout(rect=[0, 0, 1, 0.80])
     fig.savefig(out_path)
     plt.close(fig)
 
 
 def plot_joint_heating(fac: dict, fin: dict, out_path: str):
-    fig, axes = plt.subplots(2, 2, figsize=(15.5, 9.4), dpi=160)
+    fig, axes = plt.subplots(2, 2, figsize=(15.5, 9.8), dpi=160)
     panels = [
         ("Normal Speed: vx = +0.50 m/s", fac["normal_speed"]["x_0.50"], fin["normal_speed"]["x_0.50"]),
         ("Low Speed: vx = +0.05 m/s", fac["nominal_low_speed"]["x_0.05"], fin["nominal_low_speed"]["x_0.05"]),
@@ -73,23 +74,26 @@ def plot_joint_heating(fac: dict, fin: dict, out_path: str):
         ymax = max(max(fv), max(nv))
         ax.bar(x - w / 2, fv, w, color="#d95f02", alpha=0.88, label="Factory")
         ax.bar(x + w / 2, nv, w, color="#1b9e77", alpha=0.90, label="Ours")
-        ax.axhline(f_mean, color="#d95f02", ls="--", lw=1.7, alpha=0.95, label=f"Factory mean ({f_mean:.2f} Nm)")
-        ax.axhline(n_mean, color="#1b9e77", ls="--", lw=1.7, alpha=0.95, label=f"Ours mean ({n_mean:.2f} Nm)")
-        ax.set_title(title, fontsize=11, fontweight="bold")
-        ax.set_ylabel("Torque RMS (Nm)", fontsize=9.5)
+        ax.axhline(f_mean, color="#d95f02", ls="--", lw=1.8, alpha=0.95, label=f"Factory mean ({f_mean:.2f} Nm)")
+        ax.axhline(n_mean, color="#1b9e77", ls="--", lw=1.8, alpha=0.95, label=f"Ours mean ({n_mean:.2f} Nm)")
+        ax.set_title(title, fontsize=11.5, fontweight="bold")
+        ax.set_ylabel("Torque RMS (Nm)", fontsize=10)
         ax.set_xticks(x)
-        ax.set_xticklabels(SHORT_NAMES, rotation=45, ha="right", fontsize=8)
-        ax.set_ylim(0.0, ymax * 1.38)
+        ax.set_xticklabels(SHORT_NAMES, rotation=45, ha="right", fontsize=8.5)
+        ax.set_ylim(0.0, ymax * 1.44)
         ax.grid(True, axis="y", alpha=0.3)
-        ax.legend(loc="upper right", ncol=2, fontsize=8.2, framealpha=0.95, edgecolor="#cccccc")
-    fig.suptitle("Per-Joint Torque RMS Heating Proxy Across All 16 Named Joints (MuJoCo Sim2Sim)", fontsize=13, fontweight="bold", y=0.985)
+        ax.legend(
+            loc="upper right", ncol=2, fontsize=10.5, handlelength=2.2,
+            framealpha=0.96, edgecolor="#bbbbbb", borderpad=0.45,
+        )
+    fig.suptitle("Per-Joint Torque RMS Heating Proxy Across All 16 Named Joints (MuJoCo Sim2Sim)", fontsize=13.5, fontweight="bold", y=0.985)
     plt.tight_layout(rect=[0, 0, 1, 0.95])
     fig.savefig(out_path)
     plt.close(fig)
 
 
 def plot_trajectories(trajs: dict, out_path: str):
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.1), dpi=160)
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.4), dpi=160)
 
     # Panel 1: x_0.05
     ax = axes[0]
@@ -132,19 +136,20 @@ def plot_trajectories(trajs: dict, out_path: str):
     handles, labels = axes[0].get_legend_handles_labels()
     fig.suptitle(
         "Single-Axis 0.05 Low-Speed Closed-Loop Response Trajectories (MuJoCo)",
-        fontsize=13, fontweight="bold", x=0.02, y=0.96, ha="left",
+        fontsize=13.5, fontweight="bold", x=0.02, y=0.955, ha="left",
     )
     fig.legend(
-        handles, labels, loc="upper right", bbox_to_anchor=(0.99, 0.99),
-        ncol=2, fontsize=8.8, framealpha=0.95, edgecolor="#cccccc",
+        handles, labels, loc="upper right", bbox_to_anchor=(0.99, 0.995),
+        ncol=2, fontsize=11.5, handlelength=2.4,
+        framealpha=0.96, edgecolor="#bbbbbb", borderpad=0.5,
     )
-    plt.tight_layout(rect=[0, 0, 1, 0.84])
+    plt.tight_layout(rect=[0, 0, 1, 0.80])
     fig.savefig(out_path)
     plt.close(fig)
 
 
 def plot_stress_pass(fac: dict, fin: dict, out_path: str):
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.2), dpi=160)
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.5), dpi=160)
     axes_spec = [("x_0.05", 0, "vx (m/s)"), ("y_0.05", 1, "vy (m/s)"), ("yaw_0.05", 2, "wz (rad/s)")]
     vel_keys = ["mean_vx", "mean_vy", "mean_wz"]
     for ax, (k, idx, ylabel) in zip(axes, axes_spec):
@@ -166,13 +171,14 @@ def plot_stress_pass(fac: dict, fin: dict, out_path: str):
     handles, labels = axes[0].get_legend_handles_labels()
     fig.suptitle(
         "Sim2Real Stress Robustness: 30/30 Pass (0 Falls) vs Factory 0/30",
-        fontsize=13, fontweight="bold", x=0.02, y=0.96, ha="left",
+        fontsize=13.5, fontweight="bold", x=0.02, y=0.955, ha="left",
     )
     fig.legend(
-        handles, labels, loc="upper right", bbox_to_anchor=(0.99, 0.99),
-        ncol=2, fontsize=8.8, framealpha=0.95, edgecolor="#cccccc",
+        handles, labels, loc="upper right", bbox_to_anchor=(0.99, 0.995),
+        ncol=2, fontsize=11.5, handlelength=2.4,
+        framealpha=0.96, edgecolor="#bbbbbb", borderpad=0.5,
     )
-    plt.tight_layout(rect=[0, 0, 1, 0.84])
+    plt.tight_layout(rect=[0, 0, 1, 0.80])
     fig.savefig(out_path)
     plt.close(fig)
 
