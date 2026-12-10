@@ -19,7 +19,7 @@ SHORT_NAMES = [n.replace("_joint", "") for n in ROBOT_ORDER]
 
 
 def plot_speed_sweep(fac: dict, fin: dict, out_path: str):
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.6), dpi=160)
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.1), dpi=160)
     specs = [
         ("x", "Linear X Sweep (m/s)", "Commanded vx (m/s)", "Actual Mean vx (m/s)"),
         ("y", "Linear Y Sweep (m/s)", "Commanded vy (m/s)", "Actual Mean vy (m/s)"),
@@ -33,23 +33,30 @@ def plot_speed_sweep(fac: dict, fin: dict, out_path: str):
         ny = [p["mean_vel"] for p in n_arr]
         ax.plot(cx, cx, "--", color="#888888", lw=1.4, label="Ideal (y = x)")
         ax.plot(cx, fy, "o-", color="#d95f02", lw=2.0, ms=5, label="Factory policy.onnx")
-        ax.plot(cx, ny, "s-", color="#1b9e77", lw=2.3, ms=5.5, label="Ours (final_s10_policy.onnx)")
+        ax.plot(cx, ny, "s-", color="#1b9e77", lw=2.3, ms=5.5, label="Ours (policy.onnx)")
         ax.axvline(0.05, color="#377eb8", ls=":", lw=1.4, alpha=0.85, label="0.05 Bounty Target")
         ax.axvspan(0.02, 0.15, color="#e6f2ff", alpha=0.35)
         ax.set_title(title, fontsize=11.5, fontweight="bold")
         ax.set_xlabel(xlabel, fontsize=10)
         ax.set_ylabel(ylabel, fontsize=10)
         ax.grid(True, alpha=0.3)
-        if k == "x":
-            ax.legend(loc="upper left", fontsize=8.5, framealpha=0.92)
-    fig.suptitle("Lynx S10 MuJoCo Sim2Sim Full-Range Speed Sweep (0.02 - 0.80)", fontsize=13, fontweight="bold", y=0.99)
-    plt.tight_layout(rect=[0, 0, 1, 0.94])
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.suptitle(
+        "Lynx S10 MuJoCo Sim2Sim Full-Range Speed Sweep (0.02 - 0.80)",
+        fontsize=13, fontweight="bold", x=0.02, y=0.96, ha="left",
+    )
+    fig.legend(
+        handles, labels, loc="upper right", bbox_to_anchor=(0.99, 0.99),
+        ncol=2, fontsize=8.8, framealpha=0.95, edgecolor="#cccccc",
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.84])
     fig.savefig(out_path)
     plt.close(fig)
 
 
 def plot_joint_heating(fac: dict, fin: dict, out_path: str):
-    fig, axes = plt.subplots(2, 2, figsize=(15.5, 8.8), dpi=160)
+    fig, axes = plt.subplots(2, 2, figsize=(15.5, 9.4), dpi=160)
     panels = [
         ("Normal Speed: vx = +0.50 m/s", fac["normal_speed"]["x_0.50"], fin["normal_speed"]["x_0.50"]),
         ("Low Speed: vx = +0.05 m/s", fac["nominal_low_speed"]["x_0.05"], fin["nominal_low_speed"]["x_0.05"]),
@@ -61,72 +68,79 @@ def plot_joint_heating(fac: dict, fin: dict, out_path: str):
     for ax, (title, fd, nd) in zip(axes.flat, panels):
         fv = [fd["joint_tau_rms"][j] for j in ROBOT_ORDER]
         nv = [nd["joint_tau_rms"][j] for j in ROBOT_ORDER]
+        ymax = max(max(fv), max(nv))
         ax.bar(x - w / 2, fv, w, color="#d95f02", alpha=0.88, label=f"Factory (sum tau^2={fd['sum_tau_sq_mean']:.1f}, max={fd['max_joint_tau_rms']:.2f} Nm)")
         ax.bar(x + w / 2, nv, w, color="#1b9e77", alpha=0.90, label=f"Ours (sum tau^2={nd['sum_tau_sq_mean']:.1f}, max={nd['max_joint_tau_rms']:.2f} Nm)")
         ax.set_title(title, fontsize=11, fontweight="bold")
         ax.set_ylabel("Torque RMS (Nm)", fontsize=9.5)
         ax.set_xticks(x)
         ax.set_xticklabels(SHORT_NAMES, rotation=45, ha="right", fontsize=8)
+        ax.set_ylim(0.0, ymax * 1.34)
         ax.grid(True, axis="y", alpha=0.3)
-        ax.legend(loc="upper right", fontsize=8.3, framealpha=0.92)
-    fig.suptitle("Per-Joint Torque RMS Heating Proxy Across All 16 Named Joints (MuJoCo Sim2Sim)", fontsize=13, fontweight="bold", y=0.99)
+        ax.legend(loc="upper right", fontsize=8.4, framealpha=0.95, edgecolor="#cccccc")
+    fig.suptitle("Per-Joint Torque RMS Heating Proxy Across All 16 Named Joints (MuJoCo Sim2Sim)", fontsize=13, fontweight="bold", y=0.985)
     plt.tight_layout(rect=[0, 0, 1, 0.95])
     fig.savefig(out_path)
     plt.close(fig)
 
 
 def plot_trajectories(trajs: dict, out_path: str):
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.6), dpi=160)
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.1), dpi=160)
 
     # Panel 1: x_0.05
     ax = axes[0]
     tf, tn = trajs["x_0.05"]["factory"], trajs["x_0.05"]["final"]
     t = np.array(tn["t"])
-    ax.plot(t, 0.05 * t, "--", color="#888888", lw=1.4, label="Ideal (+0.05 m/s)")
-    ax.plot(tf["t"], tf["disp_x"], "-", color="#d95f02", lw=2.0, label="Factory dx (m)")
-    ax.plot(tn["t"], tn["disp_x"], "-", color="#1b9e77", lw=2.3, label="Ours dx (m)")
-    ax.plot(tn["t"], tn["disp_y"], ":", color="#1b9e77", lw=1.5, alpha=0.75, label="Ours orth dy (m)")
+    ax.plot(t, 0.05 * t, "--", color="#888888", lw=1.5, label="Ideal Target (0.05)")
+    ax.plot(tf["t"], tf["disp_x"], "-", color="#d95f02", lw=2.0, label="Factory (main axis)")
+    ax.plot(tn["t"], tn["disp_x"], "-", color="#1b9e77", lw=2.3, label="Ours (main axis)")
+    ax.plot(tn["t"], tn["disp_y"], ":", color="#1b9e77", lw=1.8, alpha=0.85, label="Ours (orthogonal drift)")
     ax.set_title("vx = +0.05 m/s (10s)", fontsize=11.5, fontweight="bold")
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("Displacement (m)")
     ax.grid(True, alpha=0.3)
-    ax.legend(loc="upper left", fontsize=8.3)
 
     # Panel 2: y_0.05
     ax = axes[1]
     tf, tn = trajs["y_0.05"]["factory"], trajs["y_0.05"]["final"]
     t = np.array(tn["t"])
-    ax.plot(t, 0.05 * t, "--", color="#888888", lw=1.4, label="Ideal (+0.05 m/s)")
-    ax.plot(tf["t"], tf["disp_y"], "-", color="#d95f02", lw=2.0, label="Factory dy (m)")
-    ax.plot(tn["t"], tn["disp_y"], "-", color="#1b9e77", lw=2.3, label="Ours dy (m)")
-    ax.plot(tn["t"], tn["disp_x"], ":", color="#1b9e77", lw=1.5, alpha=0.75, label="Ours orth dx (m)")
+    ax.plot(t, 0.05 * t, "--", color="#888888", lw=1.5)
+    ax.plot(tf["t"], tf["disp_y"], "-", color="#d95f02", lw=2.0)
+    ax.plot(tn["t"], tn["disp_y"], "-", color="#1b9e77", lw=2.3)
+    ax.plot(tn["t"], tn["disp_x"], ":", color="#1b9e77", lw=1.8, alpha=0.85)
     ax.set_title("vy = +0.05 m/s (10s)", fontsize=11.5, fontweight="bold")
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("Displacement (m)")
     ax.grid(True, alpha=0.3)
-    ax.legend(loc="upper left", fontsize=8.3)
 
     # Panel 3: yaw_0.05
     ax = axes[2]
     tf, tn = trajs["yaw_0.05"]["factory"], trajs["yaw_0.05"]["final"]
     t = np.array(tn["t"])
-    ax.plot(t, np.degrees(0.05 * t), "--", color="#888888", lw=1.4, label="Ideal (+0.05 rad/s)")
-    ax.plot(tf["t"], tf["delta_yaw_deg"], "-", color="#d95f02", lw=2.0, label="Factory yaw (deg)")
-    ax.plot(tn["t"], tn["delta_yaw_deg"], "-", color="#1b9e77", lw=2.3, label="Ours yaw (deg)")
+    ax.plot(t, np.degrees(0.05 * t), "--", color="#888888", lw=1.5)
+    ax.plot(tf["t"], tf["delta_yaw_deg"], "-", color="#d95f02", lw=2.0)
+    ax.plot(tn["t"], tn["delta_yaw_deg"], "-", color="#1b9e77", lw=2.3)
     ax.set_title("wz = +0.05 rad/s (10s)", fontsize=11.5, fontweight="bold")
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("Cumulative Yaw (deg)")
     ax.grid(True, alpha=0.3)
-    ax.legend(loc="upper left", fontsize=8.3)
 
-    fig.suptitle("Single-Axis 0.05 Low-Speed Closed-Loop Response Trajectories (MuJoCo)", fontsize=13, fontweight="bold", y=0.99)
-    plt.tight_layout(rect=[0, 0, 1, 0.94])
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.suptitle(
+        "Single-Axis 0.05 Low-Speed Closed-Loop Response Trajectories (MuJoCo)",
+        fontsize=13, fontweight="bold", x=0.02, y=0.96, ha="left",
+    )
+    fig.legend(
+        handles, labels, loc="upper right", bbox_to_anchor=(0.99, 0.99),
+        ncol=2, fontsize=8.8, framealpha=0.95, edgecolor="#cccccc",
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.84])
     fig.savefig(out_path)
     plt.close(fig)
 
 
 def plot_stress_pass(fac: dict, fin: dict, out_path: str):
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.8), dpi=160)
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.2), dpi=160)
     axes_spec = [("x_0.05", 0, "vx (m/s)"), ("y_0.05", 1, "vy (m/s)"), ("yaw_0.05", 2, "wz (rad/s)")]
     vel_keys = ["mean_vx", "mean_vy", "mean_wz"]
     for ax, (k, idx, ylabel) in zip(axes, axes_spec):
@@ -144,10 +158,17 @@ def plot_stress_pass(fac: dict, fin: dict, out_path: str):
         ax.set_xticks(x)
         ax.set_xticklabels(names, rotation=42, ha="right", fontsize=8)
         ax.grid(True, axis="y", alpha=0.3)
-        if k == "x_0.05":
-            ax.legend(loc="lower right", fontsize=8.0, framealpha=0.92)
-    fig.suptitle("Sim2Real Stress Robustness: 30/30 Pass (0 Falls) vs Factory 0/30", fontsize=13, fontweight="bold", y=0.99)
-    plt.tight_layout(rect=[0, 0, 1, 0.94])
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.suptitle(
+        "Sim2Real Stress Robustness: 30/30 Pass (0 Falls) vs Factory 0/30",
+        fontsize=13, fontweight="bold", x=0.02, y=0.96, ha="left",
+    )
+    fig.legend(
+        handles, labels, loc="upper right", bbox_to_anchor=(0.99, 0.99),
+        ncol=2, fontsize=8.8, framealpha=0.95, edgecolor="#cccccc",
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.84])
     fig.savefig(out_path)
     plt.close(fig)
 
