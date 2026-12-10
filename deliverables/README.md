@@ -1,7 +1,7 @@
 # 山猫 S10 低速运动指令响应优化
 
 > **开源悬赏任务**：[【开源悬赏1｜20,000 人民币】山猫 S10 响应低速运动指令](https://developer.deeprobotics.cn/community/t/1-20-000-s10/336)  
-> **纯净 PR 代码分支**：[`feat/s10-low-speed-response`](../tree/feat/s10-low-speed-response)（仅含 6 个代码文件，可直接向 `DeepRoboticsLab/rl_training` 发起 PR）  
+> **官方仓库 PR**：[DeepRoboticsLab/rl_training#50](https://github.com/DeepRoboticsLab/rl_training/pull/50)（纯净 PR 代码分支：[`feat/s10-low-speed-response`](../tree/feat/s10-low-speed-response)，仅含 6 个代码文件）  
 > **最终冻结策略权重**：[`policy.onnx`](./policy.onnx)（`sdk_deploy` 零侵入原生 `[1, 57] → [1, 16]` 接口，可直接覆盖上机）
 
 ---
