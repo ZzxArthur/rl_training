@@ -5,7 +5,7 @@
 大家好，这里提交一份针对山猫 S10 低速运动指令响应优化的开源方案。整个方案**完全不改动 `sdk_deploy`**，保持原生 `[1, 57] → [1, 16]` 的 ONNX 推理接口，训练出来的 `policy.onnx` 可以直接覆盖原版权重上机测试。
 
 - **开源代码分支（纯净 6 文件改动）**：https://github.com/ZzxArthur/rl_training/tree/feat/s10-low-speed-response
-- **官方仓库 PR 链接**：https://github.com/DeepRoboticsLab/rl_training/compare/main...ZzxArthur:rl_training:feat/s10-low-speed-response （提 PR 后替换为正式链接）
+- **官方仓库 PR 链接**：https://github.com/DeepRoboticsLab/rl_training/pull/50
 - **策略权重、测试脚本与 7 组并排动图/图表预览**：https://github.com/ZzxArthur/rl_training/tree/deliverables/s10-low-speed/deliverables
 - **导出权重直链（`policy.onnx`）**：https://github.com/ZzxArthur/rl_training/blob/deliverables/s10-low-speed/deliverables/policy.onnx
 
