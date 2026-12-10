@@ -1,0 +1,79 @@
+{
+  "contract_exact_match": true,
+  "factory": {
+    "path": "/root/autodl-tmp/workspace/sdk_deploy/src/S10_sdk_deploy/policy/policy.onnx",
+    "size_bytes": 795130,
+    "sha256": "92db62c118c4ebad3da8bfedb89691f8caae8803966b472b4ce541e1a32f2d0d",
+    "ir_version": 10,
+    "opset_imports": [
+      [
+        "",
+        18
+      ]
+    ],
+    "input_name": "obs",
+    "input_shape": [
+      "1",
+      "57"
+    ],
+    "input_dtype": "tensor(float)",
+    "output_name": "actions",
+    "output_shape": [
+      "1",
+      "16"
+    ],
+    "output_dtype": "tensor(float)",
+    "node_ops": [
+      "Gemm",
+      "Elu",
+      "Gemm",
+      "Elu",
+      "Gemm",
+      "Elu",
+      "Gemm"
+    ],
+    "nan_count_13k": 0,
+    "inf_count_13k": 0,
+    "max_abs_output_13k": 127.90896606445312,
+    "cpu_latency_us_median": 21.99038863182068,
+    "cpu_latency_us_p99": 28.760060667991656
+  },
+  "final": {
+    "path": "/root/autodl-tmp/outputs/final_s10_policy.onnx",
+    "size_bytes": 784849,
+    "sha256": "1e929ffb997e9c924b15a9c2a27e49d96debb2ef69bcfd1f4e3da6b1c504252e",
+    "ir_version": 8,
+    "opset_imports": [
+      [
+        "",
+        18
+      ]
+    ],
+    "input_name": "obs",
+    "input_shape": [
+      "1",
+      "57"
+    ],
+    "input_dtype": "tensor(float)",
+    "output_name": "actions",
+    "output_shape": [
+      "1",
+      "16"
+    ],
+    "output_dtype": "tensor(float)",
+    "node_ops": [
+      "Gemm",
+      "Elu",
+      "Gemm",
+      "Elu",
+      "Gemm",
+      "Elu",
+      "Gemm"
+    ],
+    "nan_count_13k": 0,
+    "inf_count_13k": 0,
+    "max_abs_output_13k": 139.524658203125,
+    "cpu_latency_us_median": 22.48212695121765,
+    "cpu_latency_us_p99": 38.85481506586075
+  }
+}
