@@ -450,23 +450,23 @@ def main():
 
     # ---------------- Gate 3C: MuJoCo S10_track.xml Obstacle Course ----------------
     print("\n=== [Gate 3C] MuJoCo S10_track.xml Obstacle Course Comparison ===", flush=True)
-    # Track segment 000 climbs the ramp in +Y; x=+0.30 aligns with the unobstructed doorway center
-    track_init_pos = (0.30, -2.0, 0.46)
-    track_yaw = math.pi / 2.0
+    # Track segment 000 climbs the ramp from (0,-1.725) to (-0.7125,11.655); x=-0.15 aligns with the unobstructed doorway center [-0.75, +0.50]
+    track_init_pos = (-0.15, -1.725, 0.46)
+    track_yaw = math.atan2(11.6550 - (-1.7250), -0.7125 - 0.0)
     track_results = {"init_pos": list(track_init_pos), "init_yaw_rad": track_yaw, "cases": {}}
     for vx in [0.50, 0.80, 1.00]:
         cname = f"track_vx_{vx:.2f}"
         render_this = abs(vx - 0.80) < 1e-6
         m_fac, f_fac, t_fac = rollout_s10(
-            args.xml_track, fac_pol, (vx, 0.0, 0.0), duration_s=14.0,
+            args.xml_track, fac_pol, (vx, 0.0, 0.0), duration_s=18.0,
             init_pos=track_init_pos, init_rpy=(0.0, 0.0, track_yaw),
-            render=render_this, render_fps=25, cam_distance=2.6, cam_azimuth=35.0, cam_elevation=-22.0,
+            render=render_this, render_fps=25, cam_distance=2.8, cam_azimuth=55.0, cam_elevation=-22.0,
             record_traj=render_this,
         )
         m_fin, f_fin, t_fin = rollout_s10(
-            args.xml_track, fin_pol, (vx, 0.0, 0.0), duration_s=14.0,
+            args.xml_track, fin_pol, (vx, 0.0, 0.0), duration_s=18.0,
             init_pos=track_init_pos, init_rpy=(0.0, 0.0, track_yaw),
-            render=render_this, render_fps=25, cam_distance=2.6, cam_azimuth=35.0, cam_elevation=-22.0,
+            render=render_this, render_fps=25, cam_distance=2.8, cam_azimuth=55.0, cam_elevation=-22.0,
             record_traj=render_this,
         )
         track_results["cases"][cname] = {"factory": m_fac, "final": m_fin}
